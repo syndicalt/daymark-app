@@ -19,3 +19,20 @@ CREATE TABLE IF NOT EXISTS pages (
 CREATE INDEX IF NOT EXISTS pages_url_idx ON pages(url);
 CREATE INDEX IF NOT EXISTS pages_visit_started_at_idx ON pages(visit_started_at);
 CREATE INDEX IF NOT EXISTS pages_memory_state_idx ON pages(memory_state);
+
+CREATE TABLE IF NOT EXISTS trails (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  saved INTEGER NOT NULL CHECK (saved IN (0, 1))
+);
+
+CREATE TABLE IF NOT EXISTS trail_pages (
+  trail_id TEXT NOT NULL REFERENCES trails(id) ON DELETE CASCADE,
+  page_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  PRIMARY KEY (trail_id, page_id)
+);
+
+CREATE INDEX IF NOT EXISTS trails_updated_at_idx ON trails(updated_at);

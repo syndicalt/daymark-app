@@ -7,7 +7,10 @@ import { MemoryService } from "./memory/MemoryService";
 import { registerHealthRoutes } from "./routes/healthRoutes";
 import { registerMemoryRoutes } from "./routes/memoryRoutes";
 import { registerRecallRoutes } from "./routes/recallRoutes";
+import { registerTrailRoutes } from "./routes/trailRoutes";
 import { RecallSearchService } from "./search/RecallSearchService";
+import { TrailRepository } from "./trails/TrailRepository";
+import { TrailService } from "./trails/TrailService";
 
 export interface AppOptions {
   databasePath: string;
@@ -21,6 +24,7 @@ export function buildApp(options: AppOptions) {
   const memoryRepository = new MemoryRepository(db);
   const memoryService = new MemoryService(memoryRepository, embedder);
   const recallSearch = new RecallSearchService(memoryRepository, embedder);
+  const trailService = new TrailService(new TrailRepository(db));
 
   app.addHook("onClose", async () => {
     db.close();
@@ -29,6 +33,7 @@ export function buildApp(options: AppOptions) {
   registerHealthRoutes(app);
   registerMemoryRoutes(app, memoryService);
   registerRecallRoutes(app, recallSearch);
+  registerTrailRoutes(app, trailService);
 
   return app;
 }
