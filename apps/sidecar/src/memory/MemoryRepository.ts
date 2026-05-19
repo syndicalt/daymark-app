@@ -93,6 +93,18 @@ export class MemoryRepository {
       .run(pageId);
   }
 
+  forgetPages(pageIds: string[]): void {
+    const forgetPage = this.db.prepare(
+      "UPDATE pages SET memory_state = 'forgotten', text = '', embedding_json = '[]' WHERE id = ?",
+    );
+    const transaction = this.db.transaction((ids: string[]) => {
+      for (const pageId of ids) {
+        forgetPage.run(pageId);
+      }
+    });
+    transaction(pageIds);
+  }
+
   forgetSince(isoTimestamp: string): void {
     this.db
       .prepare(

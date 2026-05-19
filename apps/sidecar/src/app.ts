@@ -4,6 +4,7 @@ import { TestEmbedder } from "./embeddings/TestEmbedder";
 import { openDatabase } from "./db/connection";
 import { MemoryRepository } from "./memory/MemoryRepository";
 import { MemoryService } from "./memory/MemoryService";
+import { PriorVisitService } from "./memory/PriorVisitService";
 import { TabArchiveService } from "./memory/TabArchiveService";
 import { registerHealthRoutes } from "./routes/healthRoutes";
 import { registerMemoryRoutes } from "./routes/memoryRoutes";
@@ -25,10 +26,11 @@ export function buildApp(options: AppOptions) {
   const db = openDatabase(options.databasePath);
   const embedder = options.embedderKind === "test" ? new TestEmbedder() : new LocalEmbedder();
   const memoryRepository = new MemoryRepository(db);
-  const memoryService = new MemoryService(memoryRepository, embedder);
-  const recallSearch = new RecallSearchService(memoryRepository, embedder);
   const trailRepository = new TrailRepository(db);
   const trailService = new TrailService(trailRepository);
+  const memoryService = new MemoryService(memoryRepository, embedder, trailService);
+  const priorVisitService = new PriorVisitService(memoryRepository);
+  const recallSearch = new RecallSearchService(memoryRepository, embedder);
   const tabArchiveService = new TabArchiveService(db);
 
   app.addHook("onClose", async () => {
@@ -44,11 +46,11 @@ export function buildApp(options: AppOptions) {
   app.options("/*", async (_request, reply) => reply.code(204).send());
 
   registerHealthRoutes(app);
-  registerMemoryRoutes(app, memoryService, memoryRepository);
+  registerMemoryRoutes(app, memoryService, memoryRepository, priorVisitService);
   registerPageToolsRoutes(app);
   registerRecallRoutes(app, recallSearch);
   registerTabArchiveRoutes(app, tabArchiveService);
-  registerTrailRoutes(app, trailService, trailRepository);
+  registerTrailRoutes(app, trailService, trailRepository, memoryRepository);
 
   return app;
 }

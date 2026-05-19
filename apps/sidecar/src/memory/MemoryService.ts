@@ -1,5 +1,6 @@
 import type { PageMemoryInput } from "@daymark/contracts";
 import type { Embedder } from "../embeddings/Embedder";
+import type { TrailService } from "../trails/TrailService";
 import { MemoryPolicy } from "./MemoryPolicy";
 import { MemoryRepository } from "./MemoryRepository";
 
@@ -9,6 +10,7 @@ export class MemoryService {
   constructor(
     private readonly repository: MemoryRepository,
     private readonly embedder: Embedder,
+    private readonly trailService?: TrailService,
   ) {}
 
   async rememberPage(input: PageMemoryInput) {
@@ -16,10 +18,23 @@ export class MemoryService {
     const embedding =
       memoryState === "remembered" ? await this.embedder.embed(`${input.title}\n${input.text}`) : [];
 
-    return this.repository.insertPageMemory({
+    const page = this.repository.insertPageMemory({
       ...input,
       memoryState,
       embedding,
     });
+
+    const trail =
+      memoryState === "remembered"
+        ? this.trailService?.assignTrail({
+            pageId: page.id,
+            url: page.url,
+            title: page.title,
+            text: page.text,
+            visitStartedAt: page.visitStartedAt,
+          })
+        : undefined;
+
+    return trail ? { ...page, trail } : page;
   }
 }

@@ -65,6 +65,13 @@ export class TrailRepository {
   forgetTrail(trailId: string): void {
     this.db.prepare("DELETE FROM trails WHERE id = ?").run(trailId);
   }
+
+  pageIdsForTrail(trailId: string): string[] {
+    const rows = this.db
+      .prepare("SELECT page_id FROM trail_pages WHERE trail_id = ? ORDER BY position")
+      .all(trailId) as Array<{ page_id: string }>;
+    return rows.map((row) => row.page_id);
+  }
 }
 
 function mapTrailRow(row: TrailRow): Trail {
