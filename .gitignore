@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+test-results/
+.worktrees/
+.env.local
+.codex/
+.eventloom/

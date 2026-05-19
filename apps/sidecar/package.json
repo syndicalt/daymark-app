@@ -1,0 +1,24 @@
+{
+  "name": "@daymark/sidecar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "dev": "tsx src/server.ts",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@daymark/contracts": "workspace:*",
+    "@huggingface/transformers": "^3.7.2",
+    "better-sqlite3": "^11.10.0",
+    "fastify": "^5.3.3",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "tsx": "^4.19.4",
+    "vitest": "^3.1.4"
+  }
+}
