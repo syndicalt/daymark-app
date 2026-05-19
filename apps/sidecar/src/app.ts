@@ -6,6 +6,7 @@ import { MemoryRepository } from "./memory/MemoryRepository";
 import { MemoryService } from "./memory/MemoryService";
 import { registerHealthRoutes } from "./routes/healthRoutes";
 import { registerMemoryRoutes } from "./routes/memoryRoutes";
+import { registerPageToolsRoutes } from "./routes/pageToolsRoutes";
 import { registerRecallRoutes } from "./routes/recallRoutes";
 import { registerTrailRoutes } from "./routes/trailRoutes";
 import { RecallSearchService } from "./search/RecallSearchService";
@@ -33,6 +34,7 @@ export function buildApp(options: AppOptions) {
 
   registerHealthRoutes(app);
   registerMemoryRoutes(app, memoryService, memoryRepository);
+  registerPageToolsRoutes(app);
   registerRecallRoutes(app, recallSearch);
   registerTrailRoutes(app, trailService, trailRepository);
 
