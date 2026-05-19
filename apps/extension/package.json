@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "dev": "vite",
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

@@ -1,11 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type Database from "better-sqlite3";
 
-const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-const schemaPath = path.join(currentDirectory, "schema.sql");
-
 export function runMigrations(db: Database.Database): void {
-  db.exec(fs.readFileSync(schemaPath, "utf8"));
+  db.exec(fs.readFileSync(findSchemaPath(), "utf8"));
+}
+
+function findSchemaPath(): string {
+  const candidates = [
+    path.resolve(process.cwd(), "src/db/schema.sql"),
+    path.resolve(process.cwd(), "apps/sidecar/src/db/schema.sql"),
+  ];
+
+  const schemaPath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!schemaPath) {
+    throw new Error(`Unable to find Daymark schema.sql. Checked: ${candidates.join(", ")}`);
+  }
+
+  return schemaPath;
 }

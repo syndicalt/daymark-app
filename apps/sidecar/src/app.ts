@@ -35,6 +35,14 @@ export function buildApp(options: AppOptions) {
     db.close();
   });
 
+  app.addHook("onRequest", async (_request, reply) => {
+    reply.header("access-control-allow-origin", "http://127.0.0.1:5173");
+    reply.header("access-control-allow-methods", "GET,POST,DELETE,OPTIONS");
+    reply.header("access-control-allow-headers", "content-type");
+  });
+
+  app.options("/*", async (_request, reply) => reply.code(204).send());
+
   registerHealthRoutes(app);
   registerMemoryRoutes(app, memoryService, memoryRepository);
   registerPageToolsRoutes(app);
