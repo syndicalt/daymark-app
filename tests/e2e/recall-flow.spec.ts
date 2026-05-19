@@ -3,10 +3,11 @@ import { expect, test } from "@playwright/test";
 import type { FastifyInstance } from "fastify";
 
 let sidecar: FastifyInstance;
+const sidecarUrl = "http://127.0.0.1:17633";
 
 test.beforeAll(async () => {
   sidecar = buildApp({ databasePath: ":memory:", embedderKind: "test" });
-  await sidecar.listen({ host: "127.0.0.1", port: 17632 });
+  await sidecar.listen({ host: "127.0.0.1", port: 17633 });
 });
 
 test.afterAll(async () => {
@@ -14,7 +15,7 @@ test.afterAll(async () => {
 });
 
 test("user can find a page from a memory fragment", async ({ page, request }) => {
-  await request.post("http://127.0.0.1:17632/memory/pages", {
+  await request.post(`${sidecarUrl}/memory/pages`, {
     data: {
       url: "https://example.com/pricing",
       title: "Pricing",
@@ -35,5 +36,6 @@ test("user can find a page from a memory fragment", async ({ page, request }) =>
   await page.getByRole("button", { name: "Search" }).click();
 
   await expect(page.getByText("Pricing")).toBeVisible();
-  await expect(page.getByText("The Pro plan costs $19 per month.")).toBeVisible();
+  await expect(page.getByText("example.com")).toBeVisible();
+  await expect(page.getByText("The Pro plan costs $19 per month.")).not.toBeVisible();
 });

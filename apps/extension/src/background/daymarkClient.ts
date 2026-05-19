@@ -1,6 +1,6 @@
 import type { PageMemoryInput, RecallQuery } from "@daymark/contracts";
 
-const SIDECAR_BASE_URL = "http://127.0.0.1:17632";
+const SIDECAR_BASE_URL = import.meta.env.VITE_DAYMARK_SIDECAR_URL ?? "http://127.0.0.1:17632";
 
 export async function submitPageMemory(input: PageMemoryInput): Promise<void> {
   const response = await fetch(`${SIDECAR_BASE_URL}/memory/pages`, {

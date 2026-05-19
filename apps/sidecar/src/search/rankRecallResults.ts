@@ -1,8 +1,13 @@
 import type { StoredPageMemory } from "../memory/MemoryRepository";
 
-export interface RecallResult extends StoredPageMemory {
+const MINIMUM_RECALL_SCORE = 0.2;
+
+export interface RecallResult {
+  id: string;
+  title: string;
+  url: string;
+  visitStartedAt: string;
   score: number;
-  snippet: string;
 }
 
 export function rankRecallResults(
@@ -12,10 +17,13 @@ export function rankRecallResults(
 ): RecallResult[] {
   return pages
     .map((page) => ({
-      ...page,
+      id: page.id,
+      title: page.title,
+      url: page.url,
+      visitStartedAt: page.visitStartedAt,
       score: cosineSimilarity(queryEmbedding, page.embedding),
-      snippet: makeSnippet(page.text),
     }))
+    .filter((page) => page.score >= MINIMUM_RECALL_SCORE)
     .sort((left, right) => right.score - left.score)
     .slice(0, limit);
 }
@@ -37,8 +45,4 @@ function cosineSimilarity(left: number[], right: number[]): number {
 
   if (leftMagnitude === 0 || rightMagnitude === 0) return 0;
   return dot / (Math.sqrt(leftMagnitude) * Math.sqrt(rightMagnitude));
-}
-
-function makeSnippet(text: string): string {
-  return text.split("\n").find((line) => line.trim().length > 0)?.trim() ?? "";
 }

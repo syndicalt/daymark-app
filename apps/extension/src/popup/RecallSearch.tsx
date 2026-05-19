@@ -4,8 +4,8 @@ export interface RecallResult {
   id: string;
   title: string;
   url: string;
-  snippet: string;
   score: number;
+  visitStartedAt: string;
 }
 
 interface Props {
@@ -37,10 +37,14 @@ export function RecallSearch({ recall }: Props) {
         {results.map((result) => (
           <li key={result.id}>
             <a href={result.url}>{result.title}</a>
-            <p>{result.snippet}</p>
+            <p>{formatHost(result.url)}</p>
           </li>
         ))}
       </ol>
     </form>
   );
+}
+
+function formatHost(url: string): string {
+  return new URL(url).hostname.replace(/^www\./, "");
 }

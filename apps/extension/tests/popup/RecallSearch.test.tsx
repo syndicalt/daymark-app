@@ -10,8 +10,8 @@ describe("RecallSearch", () => {
         id: "page_1",
         title: "Pricing",
         url: "https://example.com/pricing",
-        snippet: "The Pro plan costs $19 per month.",
         score: 0.91,
+        visitStartedAt: "2026-05-19T12:00:00.000Z",
       },
     ]);
 
@@ -23,6 +23,7 @@ describe("RecallSearch", () => {
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
 
     await waitFor(() => expect(screen.getByText("Pricing")).toBeInTheDocument());
-    expect(screen.getByText("The Pro plan costs $19 per month.")).toBeInTheDocument();
+    expect(screen.getByText("example.com")).toBeInTheDocument();
+    expect(screen.queryByText("The Pro plan costs $19 per month.")).not.toBeInTheDocument();
   });
 });
