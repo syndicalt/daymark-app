@@ -24,16 +24,17 @@ export function buildApp(options: AppOptions) {
   const memoryRepository = new MemoryRepository(db);
   const memoryService = new MemoryService(memoryRepository, embedder);
   const recallSearch = new RecallSearchService(memoryRepository, embedder);
-  const trailService = new TrailService(new TrailRepository(db));
+  const trailRepository = new TrailRepository(db);
+  const trailService = new TrailService(trailRepository);
 
   app.addHook("onClose", async () => {
     db.close();
   });
 
   registerHealthRoutes(app);
-  registerMemoryRoutes(app, memoryService);
+  registerMemoryRoutes(app, memoryService, memoryRepository);
   registerRecallRoutes(app, recallSearch);
-  registerTrailRoutes(app, trailService);
+  registerTrailRoutes(app, trailService, trailRepository);
 
   return app;
 }

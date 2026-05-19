@@ -61,6 +61,10 @@ export class TrailRepository {
       .prepare("UPDATE trails SET updated_at = ? WHERE id = ?")
       .run(new Date().toISOString(), trailId);
   }
+
+  forgetTrail(trailId: string): void {
+    this.db.prepare("DELETE FROM trails WHERE id = ?").run(trailId);
+  }
 }
 
 function mapTrailRow(row: TrailRow): Trail {

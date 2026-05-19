@@ -86,6 +86,20 @@ export class MemoryRepository {
       .all() as PageRow[];
     return rows.map(mapPageRow);
   }
+
+  forgetPage(pageId: string): void {
+    this.db
+      .prepare("UPDATE pages SET memory_state = 'forgotten', text = '', embedding_json = '[]' WHERE id = ?")
+      .run(pageId);
+  }
+
+  forgetSince(isoTimestamp: string): void {
+    this.db
+      .prepare(
+        "UPDATE pages SET memory_state = 'forgotten', text = '', embedding_json = '[]' WHERE visit_started_at >= ?",
+      )
+      .run(isoTimestamp);
+  }
 }
 
 function mapPageRow(row: PageRow): StoredPageMemory {
