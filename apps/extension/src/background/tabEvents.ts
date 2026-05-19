@@ -3,6 +3,12 @@ import type { ExtractedPageMemory } from "../content/extractPageMemory";
 
 interface Dependencies {
   submitPageMemory(input: PageMemoryInput): Promise<void>;
+  onCaptureError?(error: unknown, context: CaptureErrorContext): void;
+}
+
+interface CaptureErrorContext {
+  tabId: number;
+  url: string;
 }
 
 interface PendingVisit {
@@ -11,7 +17,7 @@ interface PendingVisit {
   extracted?: ExtractedPageMemory;
 }
 
-export function createTabMemoryTracker({ submitPageMemory }: Dependencies) {
+export function createTabMemoryTracker({ submitPageMemory, onCaptureError }: Dependencies) {
   const visits = new Map<number, PendingVisit>();
 
   return {
@@ -29,21 +35,31 @@ export function createTabMemoryTracker({ submitPageMemory }: Dependencies) {
       const visit = visits.get(tabId);
       if (!visit?.extracted) return;
 
-      await submitPageMemory({
-        url: visit.extracted.url,
-        title: visit.extracted.title,
-        text: visit.extracted.text,
-        visitStartedAt: visit.visitStartedAt,
-        visitEndedAt,
-        signals: {
-          copiedText: false,
-          downloaded: false,
-          bookmarked: false,
-          revisited: false,
-        },
-      });
+      const text = visit.extracted.text.trim();
+      if (!text) {
+        visits.delete(tabId);
+        return;
+      }
 
-      visits.delete(tabId);
+      try {
+        await submitPageMemory({
+          url: visit.extracted.url,
+          title: visit.extracted.title.trim(),
+          text,
+          visitStartedAt: visit.visitStartedAt,
+          visitEndedAt,
+          signals: {
+            copiedText: false,
+            downloaded: false,
+            bookmarked: false,
+            revisited: false,
+          },
+        });
+      } catch (error) {
+        onCaptureError?.(error, { tabId, url: visit.extracted.url });
+      } finally {
+        visits.delete(tabId);
+      }
     },
   };
 }

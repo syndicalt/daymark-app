@@ -28,4 +28,39 @@ describe("tab memory tracking", () => {
       },
     });
   });
+
+  it("reports page memory submission failures without throwing runtime errors", async () => {
+    const submitError = new Error("sidecar rejected payload");
+    const submitPageMemory = vi.fn().mockRejectedValue(submitError);
+    const onCaptureError = vi.fn();
+    const tracker = createTabMemoryTracker({ submitPageMemory, onCaptureError });
+
+    tracker.visitStarted(12, "https://example.com/article", "2026-05-19T12:00:00.000Z");
+    await tracker.pageExtracted(12, {
+      url: "https://example.com/article",
+      title: "Article",
+      text: "A useful article about browser memory.",
+    });
+
+    await expect(tracker.visitEnded(12, "2026-05-19T12:04:00.000Z")).resolves.toBeUndefined();
+    expect(onCaptureError).toHaveBeenCalledWith(submitError, {
+      tabId: 12,
+      url: "https://example.com/article",
+    });
+  });
+
+  it("skips empty extracted page text before submitting to the sidecar", async () => {
+    const submitPageMemory = vi.fn().mockResolvedValue(undefined);
+    const tracker = createTabMemoryTracker({ submitPageMemory });
+
+    tracker.visitStarted(12, "https://example.com/empty", "2026-05-19T12:00:00.000Z");
+    await tracker.pageExtracted(12, {
+      url: "https://example.com/empty",
+      title: "Empty",
+      text: "   ",
+    });
+    await tracker.visitEnded(12, "2026-05-19T12:04:00.000Z");
+
+    expect(submitPageMemory).not.toHaveBeenCalled();
+  });
 });
