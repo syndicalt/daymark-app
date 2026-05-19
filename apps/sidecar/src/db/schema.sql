@@ -36,3 +36,12 @@ CREATE TABLE IF NOT EXISTS trail_pages (
 );
 
 CREATE INDEX IF NOT EXISTS trails_updated_at_idx ON trails(updated_at);
+
+CREATE TABLE IF NOT EXISTS archived_tabs (
+  id TEXT PRIMARY KEY,
+  page_id TEXT,
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  scroll_y INTEGER NOT NULL,
+  archived_at TEXT NOT NULL
+);
