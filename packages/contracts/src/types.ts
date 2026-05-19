@@ -18,5 +18,5 @@ export interface PageMemoryInput {
 
 export interface RecallQuery {
   query: string;
-  limit?: number;
+  limit?: number | undefined;
 }

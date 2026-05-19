@@ -79,6 +79,13 @@ export class MemoryRepository {
       .get(url) as PageRow | undefined;
     return row ? mapPageRow(row) : null;
   }
+
+  listRememberedPages(): StoredPageMemory[] {
+    const rows = this.db
+      .prepare("SELECT * FROM pages WHERE memory_state = 'remembered' ORDER BY visit_started_at DESC")
+      .all() as PageRow[];
+    return rows.map(mapPageRow);
+  }
 }
 
 function mapPageRow(row: PageRow): StoredPageMemory {
